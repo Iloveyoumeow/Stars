@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Звёздное небо — 30.11.2026</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #030610;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #skyCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+    z-index: 1;
+  }
+
+  #skyCanvas:active {
+    cursor: grabbing;
+  }
+
+  .top-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    text-align: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px 10px;
+    background: linear-gradient(to bottom, rgba(3, 6, 16, 0.85) 0%, rgba(3, 6, 16, 0) 100%);
+    pointer-events: none;
+  }
+
+  h1 {
+    font-size: clamp(18px, 4.5vw, 24px);
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: #f2f6ff;
+    text-shadow: 0 0 16px rgba(150, 190, 255, 0.45);
+  }
+
+  .subtitle {
+    font-size: clamp(10px, 2.6vw, 12px);
+    letter-spacing: 2px;
+    color: #8ea6cf;
+    margin-top: 3px;
+  }
+
+  .hint-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 222, 145, 0.12);
+    border: 1px solid rgba(255, 222, 145, 0.35);
+    color: #ffe9b3;
+    font-size: clamp(11px, 3vw, 13px);
+    letter-spacing: 0.4px;
+    backdrop-filter: blur(6px);
+    animation: pulseHint 2.8s infinite ease-in-out;
+  }
+
+  @keyframes pulseHint {
+    0%, 100% { box-shadow: 0 0 8px rgba(255, 215, 130, 0.15); }
+    50% { box-shadow: 0 0 18px rgba(255, 215, 130, 0.4); }
+  }
+
+  .bottom-overlay {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(3, 6, 16, 0.92) 0%, rgba(3, 6, 16, 0.55) 70%, rgba(3, 6, 16, 0) 100%);
+    pointer-events: none;
+  }
+
+  .quote-box {
+    min-height: 44px;
+    max-width: 92vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(13px, 3.6vw, 15px);
+    color: #ffebb8;
+    font-style: italic;
+    padding: 4px 14px;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    transition: opacity 0.25s ease;
+  }
+
+  .timer-section {
+    pointer-events: auto;
+    text-align: center;
+    background: rgba(12, 20, 42, 0.65);
+    border: 1px solid rgba(165, 195, 250, 0.18);
+    border-radius: 16px;
+    padding: 10px 16px;
+    width: min(92vw, 430px);
+    backdrop-filter: blur(10px);
+  }
+
+  .timer-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: #8ea6cf;
+    margin-bottom: 6px;
+  }
+
+  .timer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .time-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .time-val {
+    font-size: clamp(18px, 5vw, 25px);
+    font-weight: 500;
+    color: #f5f8ff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time-name {
+    font-size: 10px;
+    color: #8ea6cf;
+    margin-top: 1px;
+  }
+
+  .controls-row {
+    pointer-events: auto;
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn {
+    background: rgba(20, 32, 64, 0.72);
+    border: 1px solid rgba(180, 205, 255, 0.25);
+    color: #eef3ff;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn:hover {
+    background: rgba(40, 62, 115, 0.85);
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="skyCanvas"></canvas>
+
+<div class="top-overlay">
+  <h1>30.11.2026</h1>
+  <div class="subtitle">МОСКВА • 55°45′ С. Ш. 37°37′ В. Д. • 21:00</div>
+  <div class="hint-pill">✨ Нажми на яркие звёзды • Двигай и приближай небо</div>
+</div>
+
+<div class="bottom-overlay">
+  <div class="quote-box" id="quoteBox">Каждая мерцающая звезда хранит тёплое послание для тебя</div>
+
+  <div class="timer-section">
+    <div class="timer-label" id="timerTitle">С этого момента прошло</div>
+    <div class="timer-grid">
+      <div class="time-unit">
+        <span class="time-val" id="days">0</span>
+        <span class="time-name">дней</span>
+      </div>
+      <div class="time-unit">
+        <span class="time-val" id="hours">00</span>
+        <span class="time-name">часов</span>
+      </div>
+      <div class="time-unit">
+        <span class="time-val" id="minutes">00</span>
+        <span class="time-name">минут</span>
+      </div>
+      <div class="time-unit">
+        <span class="time-val" id="seconds">00</span>
+        <span class="time-name">секунд</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <button class="btn" id="playBtn">▶ Музыка</button>
+    <button class="btn" id="resetViewBtn">⌖ Сбросить зум</button>
+  </div>
+</div>
+
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<script>
+const EVENT_DATE = new Date('2026-11-30T21:00:00+03:00');
+const LAT = 55.7558;
+const LON = 37.6173;
+
+function getLST(date, lon) {
+  const jd = date.getTime() / 86400000 + 2440587.5;
+  const d = jd - 2451545.0;
+  let gmst = 280.46061837 + 360.98564736629 * d;
+  gmst = ((gmst % 360) + 360) % 360;
+  return ((gmst + lon) % 360 + 360) % 360;
+}
+
+const LST = getLST(EVENT_DATE, LON);
+
+function eqToHor(raHours, decDeg) {
+  const raDeg = raHours * 15.0;
+  const ha = ((LST - raDeg) * Math.PI) / 180.0;
+  const dec = (decDeg * Math.PI) / 180.0;
+  const lat = (LAT * Math.PI) / 180.0;
+
+  const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
+  const alt = Math.asin(Math.max(-1.0, Math.min(1.0, sinAlt)));
+
+  const y = -Math.sin(ha) * Math.cos(dec);
+  const x = Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(ha);
+  const az = ((Math.atan2(y, x) * 180.0) / Math.PI + 360.0) % 360.0;
+
+  return {
+    alt: (alt * 180.0) / Math.PI,
+    az: az
+  };
+}
+
+const STARS = {
+  // Малая Медведица
+  polaris:   { ra: 2.530, dec: 89.264, mag: 2.0, color: "#fff6dc", name: "Полярная звезда", quote: "Ты — мой главный ориентир в этом мире." },
+  yildun:    { ra: 17.537, dec: 86.586, mag: 4.3, color: "#e6eeff" },
+  urodelus:  { ra: 16.766, dec: 82.037, mag: 4.2, color: "#e6eeff" },
+  ahfa:      { ra: 15.734, dec: 77.794, mag: 4.9, color: "#e6eeff" },
+  anwar:     { ra: 16.292, dec: 75.755, mag: 4.3, color: "#fff4e4" },
+  kochab:    { ra: 14.845, dec: 74.155, mag: 2.1, color: "#ffd2a1", name: "Кохаб", quote: "Рядом с тобой я всегда чувствую себя дома." },
+  pherkad:   { ra: 15.345, dec: 71.834, mag: 3.0, color: "#dce8ff" },
+
+  // Большая Медведица
+  dubhe:     { ra: 11.062, dec: 61.751, mag: 1.8, color: "#ffd9a8", name: "Дубхе", quote: "С тобой даже самая долгая ночь становится тёплой." },
+  merak:     { ra: 11.031, dec: 56.382, mag: 2.4, color: "#e4edff" },
+  phecda:    { ra: 11.897, dec: 53.695, mag: 2.4, color: "#e4edff" },
+  megrez:    { ra: 12.257, dec: 57.033, mag: 3.3, color: "#e8f0ff" },
+  alioth:    { ra: 12.900, dec: 55.960, mag: 1.8, color: "#e6eeff", name: "Алиот", quote: "Твоя улыбка освещает любой мой день." },
+  mizar:     { ra: 13.399, dec: 54.925, mag: 2.2, color: "#e6eeff" },
+  alkaid:    { ra: 13.792, dec: 49.313, mag: 1.9, color: "#cfe0ff", name: "Алькаид", quote: "Мне хочется делить с тобой каждый закат и каждый рассвет." },
+
+  // Кассиопея
+  caph:      { ra: 0.153, dec: 59.150, mag: 2.3, color: "#fff3db" },
+  schedar:   { ra: 0.675, dec: 56.537, mag: 2.2, color: "#ffd5a1", name: "Шедар", quote: "В этот вечер звёзды сложились именно для нас." },
+  gammaCas:  { ra: 0.945, dec: 60.717, mag: 2.1, color: "#cce0ff" },
+  ruchbah:   { ra: 1.430, dec: 60.235, mag: 2.7, color: "#e8f0ff" },
+  segin:     { ra: 1.907, dec: 63.670, mag: 3.4, color: "#d4e4ff", name: "Сегин", quote: "Ты — моё самое любимое чудо." },
+
+  // Орион
+  betelgeuse:{ ra: 5.919, dec: 7.407, mag: 0.4, color: "#ffb478", name: "Бетельгейзе", quote: "Ты сияешь ярче всех созвездий на этом небе." },
+  bellatrix: { ra: 5.419, dec: 6.350, mag: 1.6, color: "#cfe2ff" },
+  mintaka:   { ra: 5.533, dec: -0.299, mag: 2.2, color: "#c8deff" },
+  alnilam:   { ra: 5.603, dec: -1.202, mag: 1.7, color: "#c8deff", name: "Альнилам", quote: "Я влюбляюсь в тебя снова и снова." },
+  alnitak:   { ra: 5.679, dec: -1.943, mag: 1.7, color: "#c8deff" },
+  saiph:     { ra: 5.796, dec: -9.670, mag: 2.1, color: "#cfe2ff" },
+  rigel:     { ra: 5.242, dec: -8.202, mag: 0.1, color: "#c4dcff", name: "Ригель", quote: "Каждая секунда с тобой бесценна." },
+
+  // Телец и Плеяды
+  aldebaran: { ra: 4.599, dec: 16.509, mag: 0.9, color: "#ffbd82", name: "Альдебаран", quote: "Люблю тебя сильнее с каждым днём." },
+  hyadum1:   { ra: 4.330, dec: 15.628, mag: 3.6, color: "#ffe0b8" },
+  ain:       { ra: 4.477, dec: 19.180, mag: 3.5, color: "#ffe0b8" },
+  elnath:    { ra: 5.438, dec: 28.608, mag: 1.7, color: "#d4e5ff" },
+  zetaTau:   { ra: 5.627, dec: 21.143, mag: 3.0, color: "#d4e5ff" },
+  alcyone:   { ra: 3.791, dec: 24.105, mag: 2.9, color: "#c4deff", name: "Плеяды", quote: "Наша история только начинается." },
+
+  // Возничий
+  capella:   { ra: 5.278, dec: 45.998, mag: 0.1, color: "#fff0c4", name: "Капелла", quote: "Спасибо за то, что ты есть в моей жизни." },
+  menkalinan:{ ra: 5.992, dec: 44.947, mag: 1.9, color: "#e6eeff" },
+  thetaAur:  { ra: 5.995, dec: 37.213, mag: 2.6, color: "#e6eeff" },
+  hassaleh:  { ra: 4.950, dec: 33.166, mag: 2.7, color: "#ffd5a6" },
+
+  // Близнецы
+  castor:    { ra: 7.577, dec: 31.888, mag: 1.6, color: "#e6eeff", name: "Кастор", quote: "С тобой даже тишина звучит как музыка." },
+  pollux:    { ra: 7.755, dec: 28.026, mag: 1.1, color: "#ffd8a8", name: "Поллукс", quote: "Мы — две половинки одного неба." },
+  wasat:     { ra: 7.335, dec: 21.982, mag: 3.5, color: "#fff4de" },
+  alhena:    { ra: 6.629, dec: 16.399, mag: 1.9, color: "#e8f0ff" },
+  mebsuta:   { ra: 6.732, dec: 25.131, mag: 3.0, color: "#ffd9ad" },
+  tejat:     { ra: 6.383, dec: 22.514, mag: 2.9, color: "#ffb87a" },
+
+  // Персей
+  mirfak:    { ra: 3.405, dec: 49.861, mag: 1.8, color: "#fff2d6", name: "Мирфак", quote: "Ты делаешь меня самым счастливым человеком." },
+  algol:     { ra: 3.136, dec: 40.956, mag: 2.1, color: "#d8e7ff" },
+  epsilonPer:{ ra: 3.964, dec: 40.010, mag: 2.9, color: "#cce0ff" },
+  zetaPer:   { ra: 3.902, dec: 31.884, mag: 2.9, color: "#d4e4ff" },
+
+  // Андромеда и Пегас
+  alpheratz: { ra: 0.140, dec: 29.091, mag: 2.1, color: "#dce8ff", name: "Альферац", quote: "Все дороги в моей жизни вели к тебе." },
+  mirach:    { ra: 1.162, dec: 35.621, mag: 2.1, color: "#ffc794" },
+  almach:    { ra: 2.065, dec: 42.330, mag: 2.1, color: "#ffd2a6" },
+  scheat:    { ra: 23.063, dec: 28.083, mag: 2.4, color: "#ffc48f" },
+  markab:    { ra: 23.079, dec: 15.205, mag: 2.5, color: "#e2ecff", name: "Маркаб", quote: "Обнимаю тебя мысленно в любую минуту." },
+  algenib:   { ra: 0.220, dec: 15.184, mag: 2.8, color: "#d4e4ff" },
+
+  // Лебедь, Лира и Орёл
+  deneb:     { ra: 20.690, dec: 45.280, mag: 1.3, color: "#e4eeff", name: "Денеб", quote: "Моё сердце всегда тянется к тебе." },
+  sadr:      { ra: 20.370, dec: 40.257, mag: 2.2, color: "#fff3d6" },
+  gienah:    { ra: 20.770, dec: 33.970, mag: 2.5, color: "#ffd9ad" },
+  fawaris:   { ra: 19.750, dec: 45.131, mag: 2.9, color: "#e6eeff" },
+  albireo:   { ra: 19.512, dec: 27.960, mag: 3.1, color: "#ffd5a1" },
+  vega:      { ra: 18.616, dec: 38.784, mag: 0.0, color: "#d6e7ff", name: "Вега", quote: "Ты — моё самое красивое воспоминание." },
+  sheliak:   { ra: 18.835, dec: 33.363, mag: 3.5, color: "#dce8ff" },
+  sulafat:   { ra: 18.982, dec: 32.690, mag: 3.2, color: "#dce8ff" },
+  altair:    { ra: 19.846, dec: 8.868, mag: 0.8, color: "#eef4ff", name: "Альтаир", quote: "С тобой мир вокруг становится волшебным." }
+};
+const CONSTELLATIONS = [
+  { name: "МАЛАЯ МЕДВЕДИЦА", labelStar: "kochab", lines: [["polaris","yildun"],["yildun","urodelus"],["urodelus","ahfa"],["ahfa","kochab"],["kochab","pherkad"],["pherkad","anwar"],["anwar","ahfa"]] },
+  { name: "БОЛЬШАЯ МЕДВЕДИЦА", labelStar: "alioth", lines: [["dubhe","merak"],["merak","phecda"],["phecda","megrez"],["megrez","dubhe"],["megrez","alioth"],["alioth","mizar"],["mizar","alkaid"]] },
+  { name: "КАССИОПЕЯ", labelStar: "gammaCas", lines: [["caph","schedar"],["schedar","gammaCas"],["gammaCas","ruchbah"],["ruchbah","segin"]] },
+  { name: "ОРИОН", labelStar: "alnilam", lines: [["betelgeuse","bellatrix"],["bellatrix","mintaka"],["mintaka","alnilam"],["alnilam","alnitak"],["alnitak","betelgeuse"],["mintaka","rigel"],["alnitak","saiph"],["rigel","saiph"]] },
+  { name: "ТЕЛЕЦ", labelStar: "aldebaran", lines: [["elnath","ain"],["ain","hyadum1"],["hyadum1","aldebaran"],["aldebaran","zetaTau"]] },
+  { name: "ВОЗНИЧИЙ", labelStar: "capella", lines: [["capella","menkalinan"],["menkalinan","thetaAur"],["thetaAur","elnath"],["elnath","hassaleh"],["hassaleh","capella"]] },
+  { name: "БЛИЗНЕЦЫ", labelStar: "pollux", lines: [["castor","pollux"],["castor","mebsuta"],["mebsuta","tejat"],["pollux","wasat"],["wasat","alhena"]] },
+  { name: "ПЕРСЕЙ", labelStar: "mirfak", lines: [["mirfak","algol"],["mirfak","epsilonPer"],["epsilonPer","zetaPer"]] },
+  { name: "АНДРОМЕДА", labelStar: "mirach", lines: [["alpheratz","mirach"],["mirach","almach"]] },
+  { name: "ПЕГАС", labelStar: "markab", lines: [["alpheratz","scheat"],["scheat","markab"],["markab","algenib"],["algenib","alpheratz"]] },
+  { name: "ЛЕБЕДЬ", labelStar: "sadr", lines: [["deneb","sadr"],["sadr","albireo"],["fawaris","sadr"],["sadr","gienah"]] },
+  { name: "ЛИРА", labelStar: "vega", lines: [["vega","sheliak"],["sheliak","sulafat"],["sulafat","vega"]] }
+];
+
+const BG_STARS = [];
+let seed = 30112026;
+function rand() {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+}
+
+const STAR_TINTS = ["#ffffff", "#dce8ff", "#fff3db", "#cfe0ff", "#ffe5c4"];
+for (let i = 0; i < 950; i++) {
+  const r = Math.sqrt(rand()) * 1.45;
+  const theta = rand() * 2 * Math.PI;
+  BG_STARS.push({
+    x: r * Math.cos(theta),
+    y: r * Math.sin(theta),
+    size: Math.pow(rand(), 2.3) * 1.5 + 0.25,
+    alpha: rand() * 0.65 + 0.15,
+    tint: STAR_TINTS[Math.floor(rand() * STAR_TINTS.length)],
+    twinkleSpeed: rand() * 2.4 + 0.7,
+    twinklePhase: rand() * Math.PI * 2
+  });
+}
+
+const MILKY_WAY_RA = [18.5, 19.2, 20.0, 20.6, 21.3, 22.1, 23.0, 0.0, 0.9, 1.8, 2.7, 3.6, 4.4, 5.2, 6.0, 6.8];
+const MILKY_WAY_DEC = [15.0, 25.0, 35.0, 44.0, 51.0, 56.0, 59.0, 61.0, 61.5, 59.5, 55.0, 48.0, 39.0, 29.0, 18.0, 6.0];
+
+const MW_DUST_STARS = [];
+for (let i = 0; i < MILKY_WAY_RA.length - 1; i++) {
+  for (let j = 0; j < 34; j++) {
+    const t = rand();
+    const spread = (rand() - 0.5) * 15;
+    const ra = MILKY_WAY_RA[i] + (MILKY_WAY_RA[i + 1] - MILKY_WAY_RA[i]) * t + (rand() - 0.5) * 0.6;
+    const dec = MILKY_WAY_DEC[i] + (MILKY_WAY_DEC[i + 1] - MILKY_WAY_DEC[i]) * t + spread;
+    MW_DUST_STARS.push({
+      ra: (ra + 24) % 24,
+      dec: dec,
+      size: rand() * 0.95 + 0.2,
+      alpha: rand() * 0.45 + 0.1
+    });
+  }
+}
+
+const canvas = document.getElementById('skyCanvas');
+const ctx = canvas.getContext('2d');
+let clickableStars = [];
+let selectedStarName = null;
+
+// Параметры зума и панорамирования
+let zoom = 1.0;
+let panX = 0;
+let panY = 0;
+
+// Стереографическая проекция (сохраняет точные пропорции и углы созвездий без искажений!)
+function projectToCanvas(alt, az, radius, cx, cy) {
+  const zRad = ((90 - alt) * Math.PI) / 180;
+  const r = Math.tan(zRad / 2) * radius;
+  const azRad = (az * Math.PI) / 180;
+  const x = cx - r * Math.sin(azRad);
+  const y = cy - r * Math.cos(azRad);
+  return { x, y };
+}
+
+function drawStarSpikes(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.55;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 0.85 / Math.sqrt(zoom);
+  const len = size * 4.5;
+
+  ctx.beginPath();
+  ctx.moveTo(x - len, y);
+  ctx.lineTo(x + len, y);
+  ctx.moveTo(x, y - len);
+  ctx.lineTo(x, y + len);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderFrame(timeMs) {
+  const time = timeMs * 0.001;
+  const dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const cx = w / 2;
+  const cy = h * 0.46;
+  const baseRadius = Math.max(w, h) * 0.52;
+
+  // Фон на весь экран
+  const bgGrad = ctx.createRadialGradient(cx, cy, baseRadius * 0.05, cx, cy, baseRadius * 1.25);
+  bgGrad.addColorStop(0, '#0a142b');
+  bgGrad.addColorStop(0.55, '#060c1c');
+  bgGrad.addColorStop(0.85, '#09152e');
+  bgGrad.addColorStop(1, '#030610');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Применяем зум и сдвиг
+  ctx.translate(cx + panX, cy + panY);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-cx, -cy);
+
+  clickableStars = [];
+
+  // Млечный Путь
+  for (let i = 0; i < MILKY_WAY_RA.length; i++) {
+    const hor = eqToHor(MILKY_WAY_RA[i], MILKY_WAY_DEC[i]);
+    if (hor.alt > -15) {
+      const pt = projectToCanvas(hor.alt, hor.az, baseRadius, cx, cy);
+      const mwRadius = baseRadius * 0.25;
+      const mwGrad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, mwRadius);
+      mwGrad.addColorStop(0, 'rgba(135, 168, 230, 0.085)');
+      mwGrad.addColorStop(0.5, 'rgba(105, 135, 200, 0.04)');
+      mwGrad.addColorStop(1, 'rgba(105, 135, 200, 0)');
+      ctx.fillStyle = mwGrad;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, mwRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  MW_DUST_STARS.forEach(s => {
+    const hor = eqToHor(s.ra, s.dec);
+    if (hor.alt > -5) {
+      const pt = projectToCanvas(hor.alt, hor.az, baseRadius, cx, cy);
+      ctx.fillStyle = `rgba(210, 228, 255, ${s.alpha})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, s.size / Math.sqrt(zoom), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Координатная сетка
+  ctx.strokeStyle = 'rgba(143, 164, 200, 0.08)';
+  ctx.lineWidth = 0.8 / zoom;
+  [0.35, 0.7, 1.0].forEach(frac => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseRadius * frac, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  ctx.beginPath();
+  ctx.moveTo(cx - baseRadius, cy);
+  ctx.lineTo(cx + baseRadius, cy);
+  ctx.moveTo(cx, cy - baseRadius);
+  ctx.lineTo(cx, cy + baseRadius);
+  ctx.stroke();
+
+  // Фоновые звёзды
+  BG_STARS.forEach(s => {
+    const twinkle = 0.72 + 0.28 * Math.sin(time * s.twinkleSpeed + s.twinklePhase);
+    ctx.globalAlpha = s.alpha * twinkle;
+    ctx.fillStyle = s.tint;
+    ctx.beginPath();
+    ctx.arc(cx + s.x * baseRadius, cy + s.y * baseRadius, s.size / Math.sqrt(zoom), 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  const projected = {};
+  for (const [key, star] of Object.entries(STARS)) {
+    const hor = eqToHor(star.ra, star.dec);
+    if (hor.alt > -2) {
+      projected[key] = {
+        ...star,
+        ...projectToCanvas(hor.alt, hor.az, baseRadius, cx, cy)
+      };
+    }
+  }
+
+  // Линии и названия созвездий
+  ctx.strokeStyle = 'rgba(140, 180, 250, 0.34)';
+  ctx.lineWidth = 1.05 / Math.sqrt(zoom);
+  CONSTELLATIONS.forEach(c => {
+    c.lines.forEach(([s1, s2]) => {
+      if (projected[s1] && projected[s2]) {
+        ctx.beginPath();
+        ctx.moveTo(projected[s1].x, projected[s1].y);
+        ctx.lineTo(projected[s2].x, projected[s2].y);
+        ctx.stroke();
+      }
+    });
+
+    const anchor = projected[c.labelStar];
+    if (anchor) {
+      ctx.fillStyle = 'rgba(175, 202, 245, 0.78)';
+      ctx.font = `500 ${9.5 / Math.sqrt(zoom)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(c.name, anchor.x, anchor.y - 13 / Math.sqrt(zoom));
+    }
+  });
+
+  if (projected.alcyone) {
+    ctx.fillStyle = 'rgba(175, 202, 245, 0.78)';
+    ctx.font = `500 ${9.5 / Math.sqrt(zoom)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('ПЛЕЯДЫ', projected.alcyone.x, projected.alcyone.y - 12 / Math.sqrt(zoom));
+  }
+  if (projected.altair) {
+    ctx.fillStyle = 'rgba(175, 202, 245, 0.78)';
+    ctx.font = `500 ${9.5 / Math.sqrt(zoom)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('ОРЁЛ', projected.altair.x, projected.altair.y - 12 / Math.sqrt(zoom));
+  }
+
+  // Яркие звёзды
+  for (const [key, p] of Object.entries(projected)) {
+    const scaleFactor = Math.sqrt(zoom);
+    const baseRadiusStar = Math.max(1.8, (4.4 - p.mag) * 1.1) / scaleFactor;
+    const pulse = 0.85 + 0.15 * Math.sin(time * 2.2 + p.ra);
+    const isSelected = selectedStarName === p.name;
+
+    if (p.mag < 2.2 || p.quote) {
+      const haloRadius = p.quote ? baseRadiusStar * (isSelected ? 7.0 : 5.4 * pulse) : baseRadiusStar * 3.6;
+      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloRadius);
+
+      if (p.quote) {
+        glow.addColorStop(0, isSelected ? 'rgba(255, 235, 175, 0.95)' : 'rgba(255, 222, 145, 0.82)');
+        glow.addColorStop(0.45, 'rgba(255, 195, 105, 0.25)');
+        glow.addColorStop(1, 'rgba(255, 195, 105, 0)');
+      } else {
+        glow.addColorStop(0, 'rgba(210, 230, 255, 0.45)');
+        glow.addColorStop(1, 'rgba(210, 230, 255, 0)');
+      }
+
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, haloRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (p.mag <= 1.1) {
+      drawStarSpikes(p.x, p.y, baseRadiusStar, p.color, pulse);
+    }
+
+    ctx.fillStyle = p.color || '#ffffff';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, baseRadiusStar, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, baseRadiusStar * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (p.quote) {
+      clickableStars.push(p);
+    }
+  }
+
+  ctx.restore();
+  requestAnimationFrame(renderFrame);
+}
+
+requestAnimationFrame(renderFrame);
+
+// === УПРАВЛЕНИЕ ЗУМОМ, ПЕРЕТАСКИВАНИЕМ И НАЖАТИЕМ НА ЗВЁЗДЫ ===
+let isDragging = false;
+let dragMoved = false;
+let lastX = 0;
+let lastY = 0;
+let initialPinchDist = null;
+let initialZoom = 1;
+
+function screenToSky(clientX, clientY) {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight * 0.46;
+  return {
+    x: (clientX - (cx + panX)) / zoom + cx,
+    y: (clientY - (cy + panY)) / zoom + cy
+  };
+}
+
+function handleStarTap(clientX, clientY) {
+  const pt = screenToSky(clientX, clientY);
+  let closest = null;
+  let minDist = 34 / zoom;
+
+  clickableStars.forEach(star => {
+    const dist = Math.hypot(star.x - pt.x, star.y - pt.y);
+    if (dist < minDist) {
+      minDist = dist;
+      closest = star;
+    }
+  });
+
+  const quoteBox = document.getElementById('quoteBox');
+  if (closest) {
+    selectedStarName = closest.name;
+    quoteBox.style.opacity = 0;
+    setTimeout(() => {
+      quoteBox.textContent = `★ ${closest.name}: «${closest.quote}»`;
+      quoteBox.style.opacity = 1;
+    }, 150);
+  }
+}
+
+// Мышь (ПК)
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  dragMoved = false;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  if (Math.hypot(dx, dy) > 4) dragMoved = true;
+  panX += dx;
+  panY += dy;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (isDragging && !dragMoved) {
+    handleStarTap(e.clientX, e.clientY);
+  }
+  isDragging = false;
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.15 : 0.87;
+  zoom = Math.max(0.75, Math.min(4.5, zoom * factor));
+}, { passive: false });
+
+// Сенсорный экран (телефон)
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    dragMoved = false;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+  } else if (e.touches.length === 2) {
+    isDragging = false;
+    initialPinchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    initialZoom = zoom;
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (e.touches.length === 1 && isDragging) {
+    const dx = e.touches[0].clientX - lastX;
+    const dy = e.touches[0].clientY - lastY;
+    if (Math.hypot(dx, dy) > 5) dragMoved = true;
+    panX += dx;
+    panY += dy;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+  } else if (e.touches.length === 2 && initialPinchDist) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    zoom = Math.max(0.75, Math.min(4.5, initialZoom * (dist / initialPinchDist)));
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+  if (e.touches.length === 0 && isDragging && !dragMoved) {
+    handleStarTap(lastX, lastY);
+  }
+  if (e.touches.length < 2) {
+    initialPinchDist = null;
+  }
+  isDragging = false;
+});
+
+document.getElementById('resetViewBtn').addEventListener('click', () => {
+  zoom = 1.0;
+  panX = 0;
+  panY = 0;
+});
+
+// === ТАЙМЕР ===
+function updateTimer() {
+  const now = new Date();
+  let diff = now - EVENT_DATE;
+
+  const titleEl = document.getElementById('timerTitle');
+  if (diff < 0) {
+    titleEl.textContent = 'До этого момента осталось';
+    diff = Math.abs(diff);
+  } else {
+    titleEl.textContent = 'С этого момента прошло';
+  }
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / 1000 / 60) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+
+  document.getElementById('days').textContent = days;
+  document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+  document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+
+// === МУЗЫКА ===
+const audio = document.getElementById('bgMusic');
+const playBtn = document.getElementById('playBtn');
+
+playBtn.addEventListener('click', () => {
+  if (audio.paused) {
+    audio.play().then(() => {
+      playBtn.textContent = '⏸ Пауза';
+    }).catch(() => {
+      alert('Положите файл music.mp3 рядом с открыткой или выберите трек кнопкой «Трек».');
+    });
+  } else {
+    audio.pause();
+    playBtn.textContent = '▶ Музыка';
+  }
+});
+</script>
+</body>
+</html>
